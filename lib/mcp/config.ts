@@ -8,8 +8,14 @@ let cachedConfig: McpClientConfig | null = null
 
 function parsePort(value: string | undefined) {
   if (!value) return DEFAULT_PORT
-  const parsed = Number.parseInt(value, 10)
-  if (Number.isNaN(parsed) || parsed <= 0 || parsed > 65_535) {
+  const trimmed = value.trim()
+  // Reject anything that is not entirely digits: Number.parseInt would read the
+  // leading digits of "9876oops" and silently accept 9876.
+  if (!/^\d+$/.test(trimmed)) {
+    throw new Error(`Invalid BLENDER_MCP_PORT value: ${value}`)
+  }
+  const parsed = Number.parseInt(trimmed, 10)
+  if (parsed <= 0 || parsed > 65_535) {
     throw new Error(`Invalid BLENDER_MCP_PORT value: ${value}`)
   }
   return parsed
