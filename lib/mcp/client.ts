@@ -34,6 +34,8 @@ export class BlenderMcpClient {
     this.socket = await new Promise<net.Socket>((resolve, reject) => {
       const socket = net.createConnection({ host, port }, () => {
         this.connected = true
+        // The timeout guards the handshake only; an idle connection is healthy.
+        socket.setTimeout(0)
         resolve(socket)
       })
 
